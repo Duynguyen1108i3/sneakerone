@@ -1474,19 +1474,10 @@ header {
     color: var(--gray-text);
 }
 
-.detail-controls,
-.payment-option {
+.detail-controls {
     display: flex;
     align-items: center;
     gap: 14px;
-}
-
-.payment-option {
-    padding: 12px 0;
-}
-
-.payment-option + .payment-option {
-    border-top: 1px solid var(--gray-border);
 }
 
 .qty-control-large {
@@ -1689,6 +1680,92 @@ header {
     padding-right: 4px;
 }
 
+.labs-modal.is-previewing {
+    height: min(880px, calc(100vh - 48px));
+    height: min(880px, calc(100dvh - 48px));
+}
+
+.labs-modal.is-previewing > :is(.labs-toolbar, .labs-filter-row, .labs-content) {
+    display: none;
+}
+
+.lab-preview:not([hidden]),
+.lab-preview-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.lab-preview {
+    gap: 12px;
+}
+
+.lab-preview-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.lab-preview-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lab-preview-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--gray-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.lab-preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+.lab-preview-actions [aria-pressed="true"] {
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
+}
+
+.lab-preview-source {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid var(--gray-border);
+    border-radius: 16px;
+    background: var(--gray-light);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.lab-preview-status {
+    color: var(--gray-text);
+    padding: 12px 0;
+}
+
+.lab-preview-frame:not([hidden]) {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 1px solid var(--gray-border);
+    border-radius: 16px;
+    background: var(--white);
+}
+
+.labs-modal [hidden] {
+    display: none;
+}
+
 .lab-group {
     display: flex;
     flex-direction: column;
@@ -1733,6 +1810,7 @@ header {
     border: 1px solid transparent;
     transition: var(--transition);
     cursor: pointer;
+    text-align: left;
 }
 
 .lab-card:hover {
@@ -1932,6 +2010,11 @@ header {
         width: calc(100vw - 20px);
         max-height: calc(100vh - 20px);
         padding: 20px 16px;
+    }
+
+    .labs-modal.is-previewing {
+        height: calc(100vh - 20px);
+        height: calc(100dvh - 20px);
     }
 
     .lab-grid {

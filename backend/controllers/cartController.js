@@ -59,7 +59,7 @@ exports.getCart = async (req, res) => {
 
 exports.upsertCartItem = async (req, res) => {
     try {
-        const { productId, quantity, size } = req.body;
+        const { productId, quantity, size, addQuantity } = req.body;
 
         if (!mongoose.isValidObjectId(productId)) {
             return res.status(400).json({ message: "Invalid product id." });
@@ -72,7 +72,7 @@ exports.upsertCartItem = async (req, res) => {
             return res.status(400).json({ message: "Please choose a shoe size." });
         }
 
-        if (!Number.isInteger(normalizedQuantity) || normalizedQuantity < 1) {
+        if (!Number.isSafeInteger(normalizedQuantity) || normalizedQuantity < 1) {
             return res.status(400).json({ message: "Quantity must be a positive integer." });
         }
 
@@ -94,22 +94,31 @@ exports.upsertCartItem = async (req, res) => {
             });
         }
 
-        const existingItem = await CartItem.findOne({
+        const itemFilter = {
             userId: req.user._id,
             productId,
             size: normalizedSize
-        });
+        };
+        const increment = addQuantity === true;
+        const filter = increment
+            ? { ...itemFilter, quantity: { $lte: sizeEntry.stock - normalizedQuantity } }
+            : itemFilter;
+        const update = increment ? { $inc: { quantity: normalizedQuantity } } : { $set: { quantity: normalizedQuantity } };
 
-        if (existingItem) {
-            existingItem.quantity = normalizedQuantity;
-            await existingItem.save();
-        } else {
-            await CartItem.create({
-                userId: req.user._id,
-                productId,
-                size: normalizedSize,
-                quantity: normalizedQuantity
-            });
+        try {
+            await CartItem.updateOne(filter, update, { upsert: true });
+        } catch (error) {
+            if (error.code !== 11000) {
+                throw error;
+            }
+
+            // Another request added the item first, or this increment exceeds stock.
+            const result = await CartItem.updateOne(filter, update);
+            if (!result.matchedCount) {
+                return res.status(400).json({
+                    message: `Only ${sizeEntry.stock} pair(s) left for size ${normalizedSize}.`
+                });
+            }
         }
 
         const cart = await buildCartResponse(req.user._id);

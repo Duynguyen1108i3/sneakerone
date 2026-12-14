@@ -28,8 +28,8 @@ exports.createOrder = async (req, res) => {
             return res.status(400).json({ message: addressError });
         }
 
-        if (!["cash_on_delivery", "card", "bank_transfer"].includes(paymentMethod)) {
-            return res.status(400).json({ message: "Please select a valid payment method." });
+        if (paymentMethod !== "cash_on_delivery") {
+            return res.status(400).json({ message: "Cash on delivery is the available payment method." });
         }
 
         const cartItems = await CartItem.find({ userId: req.user._id }).populate("productId");
@@ -95,7 +95,7 @@ exports.createOrder = async (req, res) => {
                 postalCode: shippingAddress.postalCode.trim()
             },
             paymentMethod,
-            status: paymentMethod === "cash_on_delivery" ? "placed" : "paid"
+            status: "placed"
         });
 
         await CartItem.deleteMany({ userId: req.user._id });

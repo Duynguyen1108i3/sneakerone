@@ -2,7 +2,7 @@
 $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $decodedPath = rawurldecode($uriPath);
 
-if ($decodedPath !== '/labth' && strpos($decodedPath, '/labth/') !== 0) {
+if ($decodedPath !== '/thweb' && strpos($decodedPath, '/thweb/') !== 0) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
     echo 'Not Found';
@@ -10,7 +10,7 @@ if ($decodedPath !== '/labth' && strpos($decodedPath, '/labth/') !== 0) {
 }
 
 $docRoot = realpath(__DIR__ . '/..');
-$labRoot = realpath($docRoot . '/labth');
+$labRoot = realpath($docRoot . '/thweb');
 $targetPath = realpath($docRoot . $decodedPath);
 
 if ($targetPath === false || $labRoot === false || ($targetPath !== $labRoot && strpos($targetPath, $labRoot . DIRECTORY_SEPARATOR) !== 0)) {

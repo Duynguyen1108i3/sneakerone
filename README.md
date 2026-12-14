@@ -1,70 +1,53 @@
-# WebSneaker Fullstack
+# TOXI Sneaker Store & LABTHWEB (InfinityFree Edition)
 
-## Structure
+Bản triển khai trên **InfinityFree** dùng PHP 8.x và MySQL cho cửa hàng TOXI và LABTHWEB.
 
-- `frontend/`: static assets, storefront layout, client-side logic
-- `backend/`: Express API, MongoDB models, auth, cart, orders, wishlist, admin product CRUD
+## Cấu trúc tải lên `htdocs/` trên InfinityFree
 
-## Features
+Chỉ cần tải các file/thư mục sau vào `htdocs/` của InfinityFree (qua File Manager hoặc FTP như FileZilla):
 
-- Pixel-matched storefront based on the provided design
-- Search, sort, category filtering, and favorites view
-- Product detail drawer with size and stock selection
-- JWT authentication with register, login, and protected cart/order routes
-- Server-synced wishlist for logged-in users
-- Checkout with shipping address and payment method
-- Admin dashboard for create, edit, and delete product inventory
+- `index.html` — Giao diện cửa hàng TOXI + modal LABTHWEB
+- `style.css` — CSS giao diện
+- `script.js` — Logic cửa hàng (kết nối `api.php`) và mở bài lab PHP trực tiếp
+- `api.php` — Toàn bộ REST API (sản phẩm, đăng ký/đăng nhập, giỏ hàng, đặt hàng, wishlist, liên hệ, admin, danh sách lab)
+- `api/` (`config.php`, `db.php`, `auth.php`) — Kết nối MySQL và tự động tạo bảng
+- `images/` — Hình ảnh sản phẩm sneaker
+- `thweb/` — Bộ bài thực hành PHP và MySQL gốc. Giữ các thư mục `lab01`, `lab02`, `lab03`, `lab04`, `lab05`, `lab06`, `lab08`, `lab09`, `lab10` và `database` ngang hàng trong `htdocs/thweb/`.
 
-## Run
+> **Lưu ý:** Không cần tải `backend/`, `frontend/`, `node_modules/`, `server.js`, `Dockerfile`, `render.yaml` lên InfinityFree.
 
-1. Copy `backend/.env.example` to `backend/.env`
-2. Update at least `JWT_SECRET`
-3. Optional: set `MONGODB_URI` if you want to use your own MongoDB instance
-4. Install dependencies:
+## Hướng dẫn cài đặt trên InfinityFree
 
-```bash
-cd backend
-npm install
-```
+1. Trong **MySQL Databases**, tạo hai database, ví dụ `if0_12345678_toxi` cho cửa hàng và `if0_12345678_bookstore` cho bài lab.
+2. Trong **phpMyAdmin**, chọn database dành cho bài lab và import `thweb/database/bookstore.sql` cho Lab 08–10, rồi import `thweb/database/bookstore_vn.sql` cho ví dụ nhà sách ở Lab 01. Hãy sao lưu dữ liệu bài lab trước khi import lại vì các file SQL tạo lại bảng. `bookstore.sql` có lệnh xóa bảng `users`, do đó chỉ import vào database bài lab.
+3. Tạo `api/config.local.php` với nội dung sau, thay các giá trị mẫu bằng thông tin trong **MySQL Databases**. File này được Git bỏ qua và cần được tải riêng vào `htdocs/api/`.
 
-5. Start the server:
+   ```php
+   <?php
+   return [
+       'DB_HOST' => 'sql305.infinityfree.com',
+       'DB_NAME' => 'if0_12345678_toxi',
+       'DB_USER' => 'if0_12345678',
+       'DB_PASS' => 'MAT_KHAU_MYSQL',
+       'LAB_DB_NAME' => 'if0_12345678_bookstore',
+       'APP_SECRET' => 'THAY_BANG_KHOA_NGAU_NHIEN_DAI',
+       'DEFAULT_ADMIN_EMAIL' => 'admin@example.com',
+       'DEFAULT_ADMIN_PASSWORD' => 'THAY_BANG_MAT_KHAU_RIENG',
+   ];
+   ```
 
-```bash
-cd backend
-npm start
-```
+   Nếu bài lab dùng tài khoản MySQL riêng, điền thêm `LAB_DB_HOST`, `LAB_DB_USER` và `LAB_DB_PASS`. Khi cập nhật cửa hàng đã triển khai, giữ thông tin kết nối database và `APP_SECRET` đang dùng. Mật khẩu trong cấu hình chỉ dùng khi tạo tài khoản admin mới.
 
-6. Open:
+4. Tải các tệp và thư mục ở trên vào `htdocs/` qua File Manager hoặc FTP. Mở **LABTHWEB**, chọn một nhóm rồi dùng **Chạy bài** hoặc **Xem mã nguồn**. Danh sách được đọc từ các tệp trong `thweb/` và bài PHP chạy ngay trong cửa sổ LABTHWEB.
 
-```text
-http://localhost:5000
-```
+Cửa hàng tự tạo bảng khi kết nối MySQL. Danh mục mới bắt đầu trống. Đăng nhập tài khoản quản trị để nhập sản phẩm và tồn kho.
 
-## Default Admin
+Checkout hỗ trợ thanh toán khi nhận hàng (COD). Tin nhắn liên hệ được lưu vào database.
 
-- Email: `admin@toxi.com`
-- Password: `admin123`
+## Chạy bản Node.js
 
-Change these values in `backend/.env` using `ADMIN_EMAIL` and `ADMIN_PASSWORD` if needed.
+Sao chép `backend/.env.example` thành `backend/.env`. Điền `MONGODB_URI` của MongoDB và đặt `JWT_SECRET` riêng. Nếu cần khởi tạo tài khoản quản trị, điền cả `ADMIN_EMAIL` và `ADMIN_PASSWORD` trước khi khởi động. Từ thư mục dự án, chạy `npm install` rồi `npm start`.
 
-## Notes
+## Gửi thử email ở Lab 10
 
-- If `MONGODB_URI` is empty, the server starts an in-memory MongoDB instance automatically.
-- The backend seeds the initial Vans and Converse products, plus a default admin account.
-- JWT token and client fallback wishlist state are stored in browser `localStorage`.
-- If port `5000` is already in use on your machine, set a different `PORT` value in `backend/.env`.
-
-## Deploy on Render
-
-This repo now includes [render.yaml](C:\Users\Lap4all\Downloads\WebSneaker\render.yaml).
-
-1. Push the whole project to GitHub
-2. In Render, choose **New +** -> **Blueprint**
-3. Connect your GitHub repo
-4. Render will read `render.yaml`
-5. Provide:
-   - `MONGODB_URI`: your MongoDB Atlas connection string
-   - `ADMIN_PASSWORD`: your admin password
-6. Deploy
-
-Important: keep the service running from the repo root. Do not set Render's Root Directory to `backend`, because this app serves the frontend from `../frontend`.
+Để gửi thư thật, thêm `LAB_SMTP_HOST`, `LAB_SMTP_USER`, `LAB_SMTP_PASS` và `LAB_SMTP_RECIPIENT` vào `api/config.local.php`. Bài lab kết nối qua STARTTLS trên cổng 587 và gửi đến địa chỉ thử nghiệm đã cấu hình. Khi thiếu cấu hình SMTP, trang bài tập sẽ hiển thị thông báo tương ứng.

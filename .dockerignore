@@ -4,5 +4,6 @@
 node_modules
 backend/node_modules
 backend/.env
+api/config.local.php
 *.log
 backend/*.log

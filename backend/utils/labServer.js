@@ -5,7 +5,7 @@ const http = require("http");
 const path = require("path");
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
-const LABTH_DIR = path.join(REPO_ROOT, "labth");
+const LABTH_DIR = path.join(REPO_ROOT, "thweb");
 const PHP_ROUTER = path.join(__dirname, "../php-router.php");
 const PHP_PORT = Number(process.env.PHP_PORT) || 9001;
 
@@ -64,11 +64,11 @@ function detectPhpModeSync() {
     if (hasWasmRuntimePackages()) {
         phpMode = "wasm";
         phpAvailable = true;
-        console.log("PHP CLI not found; using built-in PHP 8.3 WebAssembly runtime for /labth.");
+        console.log("PHP CLI not found; using built-in PHP 8.3 WebAssembly runtime for /thweb.");
     } else {
         phpMode = "preview";
         phpAvailable = false;
-        console.warn("PHP CLI not found; /labth will fall back to static/source preview mode.");
+        console.warn("PHP CLI not found; /thweb will fall back to static/source preview mode.");
     }
     return phpMode;
 }
@@ -190,7 +190,7 @@ function scanLabDirectory() {
     detectPhpModeSync();
 
     if (!fs.existsSync(LABTH_DIR)) {
-        return { serverMode: "express", phpAvailable, phpMode, groups: [] };
+        return { serverMode: "express", phpAvailable, phpMode, basePath: "/thweb/", groups: [] };
     }
 
     const entries = fs.readdirSync(LABTH_DIR, { withFileTypes: true });
@@ -208,7 +208,7 @@ function scanLabDirectory() {
             if (ext === ".php" || ext === ".html") {
                 rootItems.push(makeItem(fullPath, ""));
             }
-        } else if (entry.isDirectory()) {
+        } else if (entry.isDirectory() && entry.name.toLowerCase() !== "include") {
             folderNames.push(entry.name);
         }
     }
@@ -257,8 +257,29 @@ function scanLabDirectory() {
         serverMode: "express",
         phpAvailable,
         phpMode,
+        basePath: "/thweb/",
         groups
     };
+}
+
+function readLabSource(requestedPath) {
+    const { groups } = scanLabDirectory();
+    const entry = groups.flatMap((group) => group.items).find((item) => item.path === requestedPath);
+    if (!entry || !["php", "html", "sql"].includes(entry.ext)) {
+        return null;
+    }
+    try {
+        const root = fs.realpathSync(LABTH_DIR);
+        const sourcePath = fs.realpathSync(path.join(root, entry.path));
+        if (sourcePath.startsWith(root + path.sep)) {
+            return fs.readFileSync(sourcePath, "utf8");
+        }
+    } catch (error) {
+        if (error.code !== "ENOENT" && error.code !== "EACCES") {
+            throw error;
+        }
+    }
+    return null;
 }
 
 function startPhpServer() {
@@ -308,11 +329,11 @@ function startPhpServer() {
             if (hasWasmRuntimePackages()) {
                 phpMode = "wasm";
                 phpAvailable = true;
-                console.log("PHP CLI not found; using built-in PHP 8.3 WebAssembly runtime for /labth.");
+                console.log("PHP CLI not found; using built-in PHP 8.3 WebAssembly runtime for /thweb.");
             } else {
                 phpMode = "preview";
                 phpAvailable = false;
-                console.warn("PHP CLI not found; /labth will fall back to static/source preview mode.");
+                console.warn("PHP CLI not found; /thweb will fall back to static/source preview mode.");
             }
             return;
         }
@@ -374,10 +395,10 @@ async function getOrCreateWasmContext() {
                 }
             });
             const php = new PHP(runtimeId);
-            copyLabFilesToWasm(php, LABTH_DIR, "/labth");
+            copyLabFilesToWasm(php, LABTH_DIR, "/thweb");
             const handler = new PHPRequestHandler({
                 php,
-                documentRoot: "/labth",
+                documentRoot: "/thweb",
                 absoluteUrl: "http://127.0.0.1",
                 cookieStore: false
             });
@@ -489,7 +510,7 @@ function createWasmHandler(staticMiddleware, fallbackHandler) {
                 try {
                     const { php, handler } = await getOrCreateWasmContext();
                     const dirPart = path.posix.dirname(toPosixRelative(targetFile));
-                    const vfsScriptDir = dirPart === "." ? "/labth" : `/labth/${dirPart}`;
+                    const vfsScriptDir = dirPart === "." ? "/thweb" : `/thweb/${dirPart}`;
                     php.chdir(vfsScriptDir);
                     const result = await handler.request({
                         url: phpRequestUrl,
@@ -624,7 +645,7 @@ function proxyToPhp(req, res, next, fallbackHandler, attempt = 0) {
 }
 
 function buildStaticPhpHtmlPreview(relPath, source, customNotice) {
-    const baseDir = path.posix.dirname(`/labth/${relPath}`).replace(/\/?$/, "/");
+    const baseDir = path.posix.dirname(`/thweb/${relPath}`).replace(/\/?$/, "/");
     const withoutPhp = String(source || "")
         .replace(/<\?(?:php|=)?[\s\S]*?\?>/gi, "")
         .replace(/<\?(?:php|=)?[\s\S]*$/i, "")
@@ -664,10 +685,10 @@ function buildStaticPhpHtmlPreview(relPath, source, customNotice) {
 <body>
     <div class="top-bar">
         <a class="back-link" href="/#labthweb">&larr; Quay lại LABTHWEB</a>
-        <span><strong>labth/${escapeHtml(relPath)}</strong></span>
+        <span><strong>thweb/${escapeHtml(relPath)}</strong></span>
     </div>
     <div class="notice">
-        <strong>labth/${escapeHtml(relPath)}</strong>
+        <strong>thweb/${escapeHtml(relPath)}</strong>
         <span>${escapeHtml(noticeText)}</span>
     </div>
     ${hasHtmlMarkup ? `
@@ -760,7 +781,7 @@ function createLabMiddleware() {
 
     return (req, res, next) => {
         if (!fs.existsSync(LABTH_DIR)) {
-            return res.status(404).send("labth folder not found.");
+            return res.status(404).send("thweb folder not found.");
         }
 
         detectPhpModeSync();
@@ -796,6 +817,7 @@ function createLabMiddleware() {
 
 module.exports = {
     scanLabDirectory,
+    readLabSource,
     startPhpServer,
     stopPhpServer,
     createLabMiddleware

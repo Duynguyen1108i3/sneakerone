@@ -140,12 +140,12 @@
                 <div class="pill-banner">
                     <img src="images/sneaker/bannervans.jpg" alt="Promo Image" class="pill-bg-image">
                     <div class="pill-overlay"></div>
-                    <h3>SIGN UP<br>&amp; GET<br>25% OFF</h3>
+                    <h3>VANS</h3>
                 </div>
                 <div class="pill-banner">
                     <img src="images/sneaker/bannercv.jpg" alt="Promo Image 2" class="pill-bg-image">
                     <div class="pill-overlay"></div>
-                    <h3>SIGN UP<br>&amp; GET<br>25% OFF</h3>
+                    <h3>CONVERSE</h3>
                 </div>
                 <div class="model-wrapper">
                     <img class="model-img-inner" src="images/sneaker/mau2.png" alt="Model Right">
@@ -164,24 +164,10 @@
                 <div class="contact-info">
                     <h3>GET IN TOUCH</h3>
                     <div class="info-block">
-                        <i class="fa-solid fa-location-dot"></i>
-                        <div>
-                            <h4>Visit Us</h4>
-                            <p>123 Sneaker Avenue, District 1<br>Ho Chi Minh City, Vietnam</p>
-                        </div>
-                    </div>
-                    <div class="info-block">
                         <i class="fa-solid fa-envelope"></i>
                         <div>
                             <h4>Email Us</h4>
                             <p>trantxi@gmail.com</p>
-                        </div>
-                    </div>
-                    <div class="info-block">
-                        <i class="fa-solid fa-phone"></i>
-                        <div>
-                            <h4>Call Us</h4>
-                            <p>+84 111 111 111<br>Mon-Fri, 9am - 6pm</p>
                         </div>
                     </div>
                 </div>
@@ -199,7 +185,7 @@
                     </div>
                     <div class="form-group">
                         <label for="email">Email Address</label>
-                        <input type="email" id="email" placeholder="tx@example.com">
+                        <input type="email" id="email" placeholder="name@example.com" required>
                     </div>
                     <div class="form-group">
                         <label for="subject">Subject</label>
@@ -207,7 +193,7 @@
                     </div>
                     <div class="form-group">
                         <label for="message">Message</label>
-                        <textarea id="message" placeholder="Write your message here..."></textarea>
+                        <textarea id="message" placeholder="Write your message here..." required></textarea>
                     </div>
                     <button type="submit" class="btn-submit">Send Message</button>
                 </form>
@@ -402,18 +388,7 @@
 
             <div class="payment-block">
                 <p class="payment-title">Payment Method</p>
-                <label class="payment-option">
-                    <input type="radio" name="payment-method" value="cash_on_delivery" checked>
-                    <span>Cash on delivery</span>
-                </label>
-                <label class="payment-option">
-                    <input type="radio" name="payment-method" value="card">
-                    <span>Card</span>
-                </label>
-                <label class="payment-option">
-                    <input type="radio" name="payment-method" value="bank_transfer">
-                    <span>Bank transfer</span>
-                </label>
+                <p>Cash on delivery</p>
             </div>
 
             <div class="checkout-summary-box">
@@ -531,13 +506,13 @@
     </section>
 
     <div class="modal-overlay" data-labs-overlay></div>
-    <section class="labs-modal" id="labs-modal" aria-hidden="true">
+    <section class="labs-modal" id="labs-modal" role="dialog" aria-labelledby="labs-title" aria-hidden="true">
         <div class="auth-modal-header">
             <div>
                 <p class="auth-eyebrow">Thực Hành Web</p>
                 <div class="labs-title-row">
-                    <h3>LABTHWEB</h3>
-                    <span class="lab-runtime-badge" data-labs-status>PHP</span>
+                    <h3 id="labs-title">LABTHWEB</h3>
+                    <span class="lab-runtime-badge" data-labs-status hidden>PHP</span>
                 </div>
             </div>
             <button class="icon-close" type="button" data-close-labs aria-label="Close LABTHWEB">
@@ -556,6 +531,22 @@
         <div class="labs-filter-row" data-labs-filters></div>
 
         <div class="labs-content" data-labs-content></div>
+
+        <section class="lab-preview" data-labs-preview-panel hidden>
+            <div class="lab-preview-toolbar">
+                <button class="btn-secondary lab-preview-back" type="button" data-labs-back>
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Danh sách bài lab
+                </button>
+                <p class="lab-preview-title" data-labs-preview-title></p>
+                <div class="lab-preview-actions">
+                    <button class="btn-secondary" type="button" data-labs-view="run" aria-pressed="false">Chạy bài</button>
+                    <button class="btn-secondary" type="button" data-labs-view="source" aria-pressed="false">Xem mã nguồn</button>
+                </div>
+            </div>
+            <p class="lab-preview-status" role="status" data-labs-preview-status hidden></p>
+            <div class="lab-preview-body" data-labs-preview-body></div>
+        </section>
     </section>
 
     <div class="toast" data-toast role="status" aria-live="polite"></div>
